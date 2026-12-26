@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pV6+edyjT6APkcEoiU6D1MPDrKiuQ1KgtlClkDZL7Aw=' 'sha256-Gi7T/duYNGgQIDM2EdQ62HX3I9KCnnJo/ySvL3LR4pA=' https://google.github.io; style-src 'sha256-A30DfO/wrRZ5AmFJeb9A+3ppeWsPSnVT3YauL3SN400='; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Slow Balance | GNM 3D 동작 시연</title><style>*{box-sizing:border-box}html,body{margin:0;color:#263b31;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;background:#f8f8f1}button,input{font:inherit}button{cursor:pointer}button:disabled,input:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:3px solid #547c68;outline-offset:2px}.viewer{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);min-height:530px}.stage{position:relative;background:radial-gradient(ellipse at 50% 40%,#f7f8f2,#dfe8de);min-height:510px;display:grid;place-items:center;overflow:hidden}canvas{display:block;width:100%;height:100%;max-height:570px;object-fit:contain;touch-action:pan-y;cursor:grab}canvas:active{cursor:grabbing}.topline{position:absolute;top:18px;left:18px;right:18px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-size:12px;font-weight:700;letter-spacing:.08em}.topline span:last-child{letter-spacing:0;background:#e8f0e6;padding:5px 10px;border-radius:100px}.scene-controls{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:center;gap:9px}.scene-controls button{border:1px solid #b4c5b5;background:#fffdf6;border-radius:50px;padding:9px 16px;color:#365643;min-width:46px}.options{padding:28px 22px;background:#faf8f0;display:flex;flex-direction:column;gap:12px}.options h2{margin:0;font-size:21px;letter-spacing:-.05em}.poses{display:grid;grid-template-columns:1fr 1fr;gap:8px}.poses button{border:1px solid #bdc9bb;background:#fffdf8;color:#304e3e;border-radius:12px;padding:13px 9px;text-align:left;min-height:68px}.poses span{display:block;font-size:12px;color:#657968;margin-top:5px}.poses button[aria-pressed=true]{background:#375749;color:white;border-color:#375749}.poses button[aria-pressed=true] span{color:#e5ecd9}.options p{font-size:14px;line-height:1.5;margin:0}.options label{font-size:14px;font-weight:600;margin-top:8px}.options input{width:100%;accent-color:#52725f}.actions{display:flex;gap:8px}.actions button{border:1px solid #a3b6a6;border-radius:25px;padding:11px 12px;color:#375749;background:#fffdf7;flex:1}.actions button:first-child{background:#375749;color:white}.loading{position:absolute;inset:80px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#e6ede3e8;padding:24px;border-radius:22px}.loading[hidden]{display:none}.loading p{font-size:14px;max-width:280px}.fine{font-size:12px!important;color:#68786b;border-top:1px solid #d7ded2;padding-top:12px}#status{color:#516b57;font-weight:700}@media(max-width:600px){.viewer{grid-template-columns:1fr}.stage{min-height:0;height:420px}.options{padding:17px;gap:10px}.topline{top:12px;font-size:11px}.scene-controls{bottom:10px}.poses button{min-height:52px;padding:9px}.options h2{font-size:18px}.options p{font-size:13px}.viewer{min-height:0}}
+</style></head>
+<body><div class="viewer">
+<div class="stage"><canvas id="stage" width="490" height="530" aria-label="GNM 인체 모델. 드래그하여 회전하거나 아래 시점 버튼을 사용하세요." aria-describedby="status"></canvas>
+<div class="topline"><span>GNM BODY</span><span id="model-tag">3D 인체 시뮬레이션</span></div>
+<div id="loading" class="loading"><strong>3D 모델 불러오는 중</strong><p>Google GNM 원본 인체 데이터를 준비하고 있습니다.</p></div>
+<div class="scene-controls"><button id="left" type="button" disabled aria-label="왼쪽으로 회전">←</button><button id="front" type="button" disabled>정면</button><button id="right" type="button" disabled aria-label="오른쪽으로 회전">→</button></div></div>
+<div class="options"><h2>동작 미리보기</h2><div class="poses" aria-label="동작 선택" role="group"><button type="button" data-pose="neutral" disabled aria-pressed="true"><b>기본 자세</b><span>Neutral</span></button><button type="button" data-pose="open" disabled aria-pressed="false"><b>팔 펼침</b><span>Open arms</span></button><button type="button" data-pose="twist" disabled aria-pressed="false"><b>상체 회전</b><span>Torso rotation</span></button><button type="button" data-pose="balance" disabled aria-pressed="false"><b>균형 자세</b><span>Balance</span></button></div>
+<p id="pose-desc">각 자세를 선택하여 관절 변화와 여러 방향을 관찰해 보세요.</p>
+<label for="zoom">확대 / 축소</label><input id="zoom" type="range" min="0.72" max="1.35" value="1" step=".01" disabled><div class="actions"><button id="play" type="button" disabled>동작 재생</button><button id="reset" type="button" disabled>초기화</button></div>
+<p role="status" id="status">모델 준비 중 · 처음에는 시간이 걸릴 수 있습니다.</p><p class="fine">실제 강사 영상이 아닌 GNM 기반 3D 기술 데모입니다. 운동 지도나 의료용이 아닙니다.</p></div></div>
+<script>/* Derived from google/GNM docs/body/assets/sec4_widget.js, commit 69a73d4e70c0daacdb2af9e71cc8e52260868781.
+ * Apache-2.0. See LICENSE-GNM.txt. EduStudio extracts only the solver; original numerical implementation is unchanged.
+ */
+(function(root){'use strict';
+  function decodeB64(b64, TypedArr) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TypedArr(bytes.buffer);
+  }
+
+  function srgbToLinear(c) {
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+
+  function unpackSparseBasis(obj) {
+    const counts = obj.counts;
+    const scales = obj.scales;
+    const allIdx = decodeB64(obj.indices, Uint16Array);
+    const allDel = decodeB64(obj.deltas, Int16Array);
+    const comps = new Array(counts.length);
+    let offset = 0;
+    for (let k = 0; k < counts.length; k++) {
+      const cnt = counts[k];
+      const sc = scales[k];
+      const idx = allIdx.subarray(offset, offset + cnt);
+      const del = new Float32Array(cnt * 3);
+      for (let i = 0; i < cnt * 3; i++) {
+        del[i] = allDel[offset * 3 + i] * sc;
+      }
+      comps[k] = { count: cnt, indices: idx, deltas: del };
+      offset += cnt;
+    }
+    return comps;
+  }
+
+  function axisAngleToRotMat(rx, ry, rz, out, offset) {
+    const theta2 = rx * rx + ry * ry + rz * rz;
+    if (theta2 < 1e-16) {
+      out[offset] = 1; out[offset + 1] = 0; out[offset + 2] = 0;
+      out[offset + 3] = 0; out[offset + 4] = 1; out[offset + 5] = 0;
+      out[offset + 6] = 0; out[offset + 7] = 0; out[offset + 8] = 1;
+      return;
+    }
+    const theta = Math.sqrt(theta2);
+    const inv = 1.0 / theta;
+    const kx = rx * inv, ky = ry * inv, kz = rz * inv;
+    const s = Math.sin(theta);
+    const omc = 1.0 - Math.cos(theta);
+    out[offset]     = 1.0 + omc * (kx * kx - 1.0);
+    out[offset + 1] = -s * kz + omc * kx * ky;
+    out[offset + 2] =  s * ky + omc * kx * kz;
+    out[offset + 3] =  s * kz + omc * ky * kx;
+    out[offset + 4] = 1.0 + omc * (ky * ky - 1.0);
+    out[offset + 5] = -s * kx + omc * ky * kz;
+    out[offset + 6] = -s * ky + omc * kz * kx;
+    out[offset + 7] =  s * kx + omc * kz * ky;
+    out[offset + 8] = 1.0 + omc * (kz * kz - 1.0);
+  }
+
+  function mat3Mul(A, ao, B, bo, out, oo) {
+    const a00 = A[ao],     a01 = A[ao + 1], a02 = A[ao + 2];
+    const a10 = A[ao + 3], a11 = A[ao + 4], a12 = A[ao + 5];
+    const a20 = A[ao + 6], a21 = A[ao + 7], a22 = A[ao + 8];
+    const b00 = B[bo],     b01 = B[bo + 1], b02 = B[bo + 2];
+    const b10 = B[bo + 3], b11 = B[bo + 4], b12 = B[bo + 5];
+    const b20 = B[bo + 6], b21 = B[bo + 7], b22 = B[bo + 8];
+    out[oo]     = a00 * b00 + a01 * b10 + a02 * b20;
+    out[oo + 1] = a00 * b01 + a01 * b11 + a02 * b21;
+    out[oo + 2] = a00 * b02 + a01 * b12 + a02 * b22;
+    out[oo + 3] = a10 * b00 + a11 * b10 + a12 * b20;
+    out[oo + 4] = a10 * b01 + a11 * b11 + a12 * b21;
+    out[oo + 5] = a10 * b02 + a11 * b12 + a12 * b22;
+    out[oo + 6] = a20 * b00 + a21 * b10 + a22 * b20;
+    out[oo + 7] = a20 * b01 + a21 * b11 + a22 * b21;
+    out[oo + 8] = a20 * b02 + a21 * b12 + a22 * b22;
+  }
+
+  // Swing-twist axial rotation decomposition
+  function twistAngle(rx, ry, rz, ax, ay, az) {
+    const h2 = 0.25 * (rx * rx + ry * ry + rz * rz);
+    let real, imagScale;
+    if (h2 <= 1e-5) {
+      real = 1.0 - h2 * (0.5 - h2 / 24.0);
+      imagScale = 0.5 * (1.0 - h2 * (1.0 / 6.0 - h2 / 120.0));
+    } else {
+      const h = Math.sqrt(h2);
+      real = Math.cos(h);
+      imagScale = 0.5 * Math.sin(h) / h;
+    }
+    let along = imagScale * (rx * ax + ry * ay + rz * az);
+    if (real < 0.0) along = -along;
+    return 2.0 * Math.atan2(along, Math.abs(real));
+  }
+
+  class GNMBodySolver {
+    constructor(raw) {
+      this.raw = raw;
+      this.numVertices = raw.numVertices;
+      this.numControlJoints = raw.numControlJoints;
+      this.numDeformationJoints = raw.numDeformationJoints;
+      this.numIdentity = raw.numIdentityInteractive;
+      this.numExpression = raw.numExpressionInteractive;
+
+      this.templateVertices = decodeB64(raw.templateVertices, Float32Array);
+      this.templateJoints = decodeB64(raw.templateJointPositions, Float32Array);
+      this.jointParents = Int32Array.from(raw.jointParentIndices);
+      this.jointNames = raw.jointNames;
+      this.jointMap = {};
+      for (let i = 0; i < this.jointNames.length; i++) this.jointMap[this.jointNames[i]] = i;
+
+      this.boneOrientations = decodeB64(raw.boneAlignedOrientations, Float32Array);
+      this.rigCtrlIdx = Int32Array.from(raw.rigControlJointIndices);
+      this.rigTwistDrv = Int32Array.from(raw.rigTwistDriverIndices);
+      this.rigTwistFrac = Float32Array.from(raw.rigTwistFractions);
+
+      this.sparseJ = decodeB64(raw.sparseSkinJoints, Uint8Array);
+      this.sparseW = decodeB64(raw.sparseSkinWeights, Float32Array);
+      this.visibleTriangles = decodeB64(raw.visibleTriangles, Uint16Array);
+
+      this.idSparse = unpackSparseBasis(raw.identityBasis);
+      this.idJointBasis = decodeB64(raw.jointIdentityBasis, Float32Array);
+      this.exSparse = unpackSparseBasis(raw.expressionBasis);
+
+      // Scratch buffers
+      this.vBind = new Float32Array(this.numVertices * 3);
+      this.vOut = new Float32Array(this.numVertices * 3);
+      this.vNorm = new Float32Array(this.numVertices * 3);
+      this.jBind = new Float64Array(this.numControlJoints * 3);
+      this.rotWorld = new Float64Array(this.numControlJoints * 3);
+      this.localR = new Float64Array(this.numControlJoints * 9);
+      this.worldR = new Float64Array(this.numControlJoints * 9);
+      this.worldT = new Float64Array(this.numControlJoints * 3);
+      this.rigR = new Float64Array(this.numDeformationJoints * 9);
+      this.rigT = new Float64Array(this.numDeformationJoints * 3);
+      this.skinT = new Float64Array(this.numDeformationJoints * 3);
+      this.tmpTwistR = new Float64Array(9);
+      this.tmpOutR = new Float64Array(9);
+    }
+
+    evaluate(identity, expression, rotationsBone, translation) {
+      const V = this.numVertices;
+      const J = this.numControlJoints;
+      const D = this.numDeformationJoints;
+
+      this.vBind.set(this.templateVertices);
+      for (let i = 0; i < J * 3; i++) this.jBind[i] = this.templateJoints[i];
+
+      if (identity) {
+        const jStride = J * 3;
+        for (let k = 0; k < this.numIdentity; k++) {
+          const c = identity[k];
+          if (c === 0) continue;
+          const comp = this.idSparse[k];
+          const idx = comp.indices;
+          const del = comp.deltas;
+          const cnt = comp.count;
+          for (let i = 0; i < cnt; i++) {
+            const v3 = idx[i] * 3;
+            const d3 = i * 3;
+            this.vBind[v3]     += c * del[d3];
+            this.vBind[v3 + 1] += c * del[d3 + 1];
+            this.vBind[v3 + 2] += c * del[d3 + 2];
+          }
+          const jbOff = k * jStride;
+          for (let i = 0; i < jStride; i++) {
+            this.jBind[i] += c * this.idJointBasis[jbOff + i];
+          }
+        }
+      }
+
+      if (expression) {
+        for (let k = 0; k < this.numExpression; k++) {
+          const c = expression[k];
+          if (c === 0) continue;
+          const comp = this.exSparse[k];
+          const idx = comp.indices;
+          const del = comp.deltas;
+          const cnt = comp.count;
+          for (let i = 0; i < cnt; i++) {
+            const v3 = idx[i] * 3;
+            const d3 = i * 3;
+            this.vBind[v3]     += c * del[d3];
+            this.vBind[v3 + 1] += c * del[d3 + 1];
+            this.vBind[v3 + 2] += c * del[d3 + 2];
+          }
+        }
+      }
+
+      let hasPose = false;
+      if (rotationsBone) {
+        for (let i = 0; i < J * 3; i++) {
+          if (rotationsBone[i] !== 0) { hasPose = true; break; }
+        }
+      }
+      if (!hasPose && translation) {
+        if (translation[0] !== 0 || translation[1] !== 0 || translation[2] !== 0) hasPose = true;
+      }
+      if (!hasPose) {
+        this.vOut.set(this.vBind);
+        return this.vOut;
+      }
+
+      // Convert bone-aligned rotations to world-aligned: r_world = B @ r_bone
+      const B = this.boneOrientations;
+      if (rotationsBone) {
+        for (let j = 0; j < J; j++) {
+          const r3 = j * 3;
+          const b9 = j * 9;
+          const bx = rotationsBone[r3], by = rotationsBone[r3 + 1], bz = rotationsBone[r3 + 2];
+          const wx = B[b9]     * bx + B[b9 + 1] * by + B[b9 + 2] * bz;
+          const wy = B[b9 + 3] * bx + B[b9 + 4] * by + B[b9 + 5] * bz;
+          const wz = B[b9 + 6] * bx + B[b9 + 7] * by + B[b9 + 8] * bz;
+          this.rotWorld[r3] = wx;
+          this.rotWorld[r3 + 1] = wy;
+          this.rotWorld[r3 + 2] = wz;
+          axisAngleToRotMat(wx, wy, wz, this.localR, b9);
+        }
+      } else {
+        this.rotWorld.fill(0);
+        for (let j = 0; j < J; j++) axisAngleToRotMat(0, 0, 0, this.localR, j * 9);
+      }
+
+      // Forward kinematics over 64 control joints
+      for (let k = 0; k < 9; k++) this.worldR[k] = this.localR[k];
+      const tx = translation ? translation[0] : 0;
+      const ty = translation ? translation[1] : 0;
+      const tz = translation ? translation[2] : 0;
+      this.worldT[0] = this.jBind[0] + tx;
+      this.worldT[1] = this.jBind[1] + ty;
+      this.worldT[2] = this.jBind[2] + tz;
+
+      for (let j = 1; j < J; j++) {
+        const p = this.jointParents[j];
+        const j9 = j * 9, p9 = p * 9;
+        const j3 = j * 3, p3 = p * 3;
+        mat3Mul(this.worldR, p9, this.localR, j9, this.worldR, j9);
+        const dx = this.jBind[j3] - this.jBind[p3];
+        const dy = this.jBind[j3 + 1] - this.jBind[p3 + 1];
+        const dz = this.jBind[j3 + 2] - this.jBind[p3 + 2];
+        this.worldT[j3]     = this.worldT[p3]     + this.worldR[p9]     * dx + this.worldR[p9 + 1] * dy + this.worldR[p9 + 2] * dz;
+        this.worldT[j3 + 1] = this.worldT[p3 + 1] + this.worldR[p9 + 3] * dx + this.worldR[p9 + 4] * dy + this.worldR[p9 + 5] * dz;
+        this.worldT[j3 + 2] = this.worldT[p3 + 2] + this.worldR[p9 + 6] * dx + this.worldR[p9 + 7] * dy + this.worldR[p9 + 8] * dz;
+      }
+
+      // Build 88 deformation joint transforms (with swing-twist!)
+      for (let d = 0; d < D; d++) {
+        const c = this.rigCtrlIdx[d];
+        const c9 = c * 9, c3 = c * 3;
+        const d9 = d * 9, d3 = d * 3;
+        const drv = this.rigTwistDrv[d];
+        if (drv !== -1) {
+          const ax = B[c9 + 2], ay = B[c9 + 5], az = B[c9 + 8];
+          const dr3 = drv * 3;
+          const twAng = twistAngle(
+            this.rotWorld[dr3], this.rotWorld[dr3 + 1], this.rotWorld[dr3 + 2],
+            ax, ay, az
+          );
+          const scale = this.rigTwistFrac[d] - (drv === c ? 1.0 : 0.0);
+          const ang = scale * twAng;
+          axisAngleToRotMat(ax * ang, ay * ang, az * ang, this.tmpTwistR, 0);
+          mat3Mul(this.worldR, c9, this.tmpTwistR, 0, this.rigR, d9);
+        } else {
+          for (let k = 0; k < 9; k++) this.rigR[d9 + k] = this.worldR[c9 + k];
+        }
+        const jx = this.jBind[c3], jy = this.jBind[c3 + 1], jz = this.jBind[c3 + 2];
+        this.skinT[d3]     = this.worldT[c3]     - (this.rigR[d9]     * jx + this.rigR[d9 + 1] * jy + this.rigR[d9 + 2] * jz);
+        this.skinT[d3 + 1] = this.worldT[c3 + 1] - (this.rigR[d9 + 3] * jx + this.rigR[d9 + 4] * jy + this.rigR[d9 + 5] * jz);
+        this.skinT[d3 + 2] = this.worldT[c3 + 2] - (this.rigR[d9 + 6] * jx + this.rigR[d9 + 7] * jy + this.rigR[d9 + 8] * jz);
+      }
+
+      // Exact K=5 sparse LBS over 88 deformation joints
+      const sj = this.sparseJ;
+      const sw = this.sparseW;
+      const rigR = this.rigR;
+      const skinT = this.skinT;
+      const vb = this.vBind;
+      const vo = this.vOut;
+      for (let v = 0; v < V; v++) {
+        const v3 = v * 3;
+        const v5 = v * 5;
+        const vx = vb[v3], vy = vb[v3 + 1], vz = vb[v3 + 2];
+        let ox = 0, oy = 0, oz = 0;
+        for (let k = 0; k < 5; k++) {
+          const w = sw[v5 + k];
+          if (w === 0) break;
+          const d = sj[v5 + k];
+          const d9 = d * 9, d3 = d * 3;
+          ox += w * (rigR[d9]     * vx + rigR[d9 + 1] * vy + rigR[d9 + 2] * vz + skinT[d3]);
+          oy += w * (rigR[d9 + 3] * vx + rigR[d9 + 4] * vy + rigR[d9 + 5] * vz + skinT[d3 + 1]);
+          oz += w * (rigR[d9 + 6] * vx + rigR[d9 + 7] * vy + rigR[d9 + 8] * vz + skinT[d3 + 2]);
+        }
+        vo[v3] = ox;
+        vo[v3 + 1] = oy;
+        vo[v3 + 2] = oz;
+      }
+      return vo;
+    }
+
+    computeNormals() {
+      const n = this.vNorm;
+      const v = this.vOut;
+      const tris = this.visibleTriangles;
+      n.fill(0);
+      for (let i = 0; i < tris.length; i += 3) {
+        const a = tris[i] * 3, b = tris[i + 1] * 3, c = tris[i + 2] * 3;
+        const ax = v[a], ay = v[a + 1], az = v[a + 2];
+        const e1x = v[b] - ax, e1y = v[b + 1] - ay, e1z = v[b + 2] - az;
+        const e2x = v[c] - ax, e2y = v[c + 1] - ay, e2z = v[c + 2] - az;
+        const nx = e1y * e2z - e1z * e2y;
+        const ny = e1z * e2x - e1x * e2z;
+        const nz = e1x * e2y - e1y * e2x;
+        n[a] += nx; n[a + 1] += ny; n[a + 2] += nz;
+        n[b] += nx; n[b + 1] += ny; n[b + 2] += nz;
+        n[c] += nx; n[c + 1] += ny; n[c + 2] += nz;
+      }
+      for (let i = 0; i < this.numVertices; i++) {
+        const o = i * 3;
+        const nx = n[o], ny = n[o + 1], nz = n[o + 2];
+        const len = Math.hypot(nx, ny, nz);
+        if (len > 1e-12) {
+          const inv = 1.0 / len;
+          n[o] = nx * inv; n[o + 1] = ny * inv; n[o + 2] = nz * inv;
+        } else {
+          n[o] = 0; n[o + 1] = 1; n[o + 2] = 0;
+        }
+      }
+      return n;
+    }
+  }
+
+
+root.GNMBodySolver=GNMBodySolver;
+})(typeof window!=='undefined'?window:globalThis);
+</script><script>/* EduStudio custom CPU renderer for real GNM Body data. No camera, personal data or WebGL required. */
+(function () {
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('stage'),ctx=canvas.getContext('2d',{alpha:true});
+const W=canvas.width,H=canvas.height, img=ctx.createImageData(W,H), pixels=img.data, depth=new Float32Array(W*H);
+const source='https://google.github.io/GNM/body/assets/model/gnm_body_data.js?v=4.0';
+const degrees=Math.PI/180;
+const poses={
+ neutral:{desc:'인체 모델의 기본 형태와 관절 위치를 여러 각도로 살펴봅니다.',items:{}},
+ open:{desc:'양팔을 펼친 형태입니다. 어깨와 팔 관절의 변화를 비교해 보세요.',items:{left_shoulder:[-7,0,0],right_shoulder:[-7,0,0],left_arm:[-39,0,0],right_arm:[-39,0,0]}},
+ twist:{desc:'몸통이 회전하는 모델입니다. 정면과 옆면에서 형태가 어떻게 달라지는지 확인해 보세요.',items:{spine_1:[0,0,10],spine_2:[0,0,10],spine_3:[0,0,10],neck:[0,0,-5],left_arm:[-28,0,0],right_arm:[-28,0,0]}},
+ balance:{desc:'한쪽 다리의 위치가 달라진 정지 모델입니다. 관절 변화만 확인하는 기술 시연입니다.',items:{left_shoulder:[-7,0,0],right_shoulder:[-7,0,0],left_arm:[-39,0,0],right_arm:[-39,0,0],left_leg:[0,-20,0],left_knee:[0,28,0]}}
+};
+let solver,vertices,normals,proj,shade,rot,baseY=.85,yaw=0,pitch=0,zoom=1,pose='neutral',amount=1,ready=false,frame=0,playing=false,raf=0,drag=null;
+function calculate(key,t=1){
+ rot.fill(0);for(const [name,a] of Object.entries(poses[key].items)){const j=solver.jointMap[name];if(j===undefined)throw Error('GNM joint unavailable: '+name);for(let k=0;k<3;k++)rot[j*3+k]=a[k]*degrees*t;}
+ vertices=solver.evaluate(null,null,rot,null);normals=solver.computeNormals();schedule();
+}
+function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render()});}
+function render(){
+ if(!ready)return;pixels.fill(0);depth.fill(-Infinity);
+ const ca=Math.cos(yaw),sa=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),scale=H*.44*zoom;
+ for(let i=0;i<solver.numVertices;i++){const p=i*3,x=vertices[p],y=vertices[p+1]-baseY,z=vertices[p+2],xx=x*ca+z*sa,zz=-x*sa+z*ca,yy=y*cp-zz*sp,z2=y*sp+zz*cp;
+ proj[p]=W*.5+xx*scale;proj[p+1]=H*.49-yy*scale;proj[p+2]=z2;
+ const nx=normals[p]*ca+normals[p+2]*sa,nz=-normals[p]*sa+normals[p+2]*ca,ny=normals[p+1]*cp-nz*sp,nzz=normals[p+1]*sp+nz*cp;
+ shade[i]=.40+.56*Math.max(0,nx*(-.40)+ny*.55+nzz*.73)+.10*Math.max(0,-nzz);
+ }
+ const tr=solver.visibleTriangles;
+ for(let i=0;i<tr.length;i+=3){
+ const ia=tr[i],ib=tr[i+1],ic=tr[i+2],a=ia*3,b=ib*3,c=ic*3;
+ const ax=proj[a],ay=proj[a+1],az=proj[a+2],bx=proj[b],by=proj[b+1],bz=proj[b+2],cx=proj[c],cy=proj[c+1],cz=proj[c+2];
+ const den=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(den)<1e-6)continue;
+ const minX=Math.max(0,Math.floor(Math.min(ax,bx,cx))),maxX=Math.min(W-1,Math.ceil(Math.max(ax,bx,cx))),minY=Math.max(0,Math.floor(Math.min(ay,by,cy))),maxY=Math.min(H-1,Math.ceil(Math.max(ay,by,cy)));
+ for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+ const w1=((by-cy)*(x+.5-cx)+(cx-bx)*(y+.5-cy))/den,w2=((cy-ay)*(x+.5-cx)+(ax-cx)*(y+.5-cy))/den,w3=1-w1-w2;if(w1<0||w2<0||w3<0)continue;
+ const z=w1*az+w2*bz+w3*cz,j=y*W+x;if(z<=depth[j])continue;depth[j]=z;
+ const light=w1*shade[ia]+w2*shade[ib]+w3*shade[ic],p=j*4;pixels[p]=Math.min(255,54+light*133);pixels[p+1]=Math.min(255,87+light*130);pixels[p+2]=Math.min(255,75+light*121);pixels[p+3]=255;
+ }}
+ ctx.putImageData(img,0,0);
+}
+function select(key){stop();pose=key;amount=1;document.querySelectorAll('[data-pose]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pose===key)));$('pose-desc').textContent=poses[key].desc;calculate(key);}
+function stop(){playing=false;cancelAnimationFrame(raf);$('play').textContent='동작 재생';}
+function play(){if(playing){stop();calculate(pose);return}if(pose==='neutral')select('open');playing=true;$('play').textContent='재생 중지';let start=performance.now(),last=0;function tick(now){if(!playing)return;if(now-last>95){let t=(1-Math.cos(((now-start)/2200)*Math.PI*2))/2;calculate(pose,t);last=now;}raf=requestAnimationFrame(tick)}raf=requestAnimationFrame(tick);}
+function camera(angle){yaw=angle;pitch=0;schedule();}
+document.querySelectorAll('[data-pose]').forEach(b=>b.addEventListener('click',()=>select(b.dataset.pose)));
+$('left').onclick=()=>camera(yaw-Math.PI/4);$('right').onclick=()=>camera(yaw+Math.PI/4);$('front').onclick=()=>camera(0);$('zoom').oninput=()=>{zoom=+$('zoom').value;schedule();};$('play').onclick=play;$('reset').onclick=()=>{camera(0);zoom=1;$('zoom').value='1';select('neutral')};
+canvas.addEventListener('pointerdown',e=>{if(!ready)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;yaw+=(e.clientX-drag.x)*.012;pitch=Math.max(-.5,Math.min(.5,pitch+(e.clientY-drag.y)*.006));drag.x=e.clientX;drag.y=e.clientY;schedule();});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>{drag=null});
+function fail(msg){$('loading').hidden=false;$('loading').replaceChildren();const h=document.createElement('strong');h.textContent='3D 모델을 불러오지 못했습니다';const p=document.createElement('p');p.textContent=msg;$('loading').append(h,p);$('status').textContent='모델 로드 실패 · 상단 원본 데모 링크 또는 네트워크 상태를 확인해 주세요.';}
+function init(){
+ try{const raw=window.GNM_BODY_DATA;if(!raw||!window.GNMBodySolver)throw Error('원본 모델 데이터 없음');
+ solver=new window.GNMBodySolver(raw);if(!solver.numVertices||!solver.visibleTriangles.length)throw Error('인체 메시 데이터 없음');
+ proj=new Float32Array(solver.numVertices*3);shade=new Float32Array(solver.numVertices);rot=new Float32Array(solver.numControlJoints*3);
+ ready=true;calculate('neutral');$('loading').hidden=true;document.querySelectorAll('button,input').forEach(b=>b.disabled=false);
+ $('status').textContent='모델 연결 완료 · 실제 GNM 메시 '+solver.numVertices.toLocaleString('ko-KR')+'개 정점';document.documentElement.dataset.gnm='ready';
+ }catch(e){ready=false;fail(e.message)}
+}
+const script=document.createElement('script');let finished=false;const timeout=setTimeout(()=>{if(!finished){finished=true;script.remove();fail('모델 다운로드가 지연되고 있습니다. 다시 시도해 주세요.')}},60000);
+script.src=source;script.referrerPolicy='no-referrer';script.onload=()=>{if(finished)return;finished=true;clearTimeout(timeout);init()};script.onerror=()=>{if(finished)return;finished=true;clearTimeout(timeout);fail('공식 Google 모델 데이터를 다운로드하지 못했습니다.')};document.head.appendChild(script);
+})();
+</script></body></html>
