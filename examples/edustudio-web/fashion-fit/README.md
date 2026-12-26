@@ -1,11 +1,15 @@
 # FIT ATELIER by EduStudio
 
-Independent fictional fashion storefront, separate from Motion Atelier / Pilates. Published demo: https://edustudio.kr/fashion-fit/. Includes sample catalog, size and local cart, camera/photo capture, client-side GNM body mesh with approximate face projection, walk/sit/rotate motion and 8-second local recording. Garments are illustrative colors, not garment simulation. Product/model photos are fictional AI-generated demo images and included in assets. Face photos are never written to GitHub, localStorage or the server by the local renderer.
+Independent fictional fashion storefront separate from Motion Atelier / Pilates. Published demo: https://edustudio.kr/fashion-fit/. Includes a fictional catalog, local cart, camera/photo capture, Google GNM 3D face projection, and prerecorded AI fashion film.
 
-## Browser demo
-Serve this directory on HTTPS to use the selfie camera. The browser loads the original public Google GNM body model from google.github.io; its solver is distributed with the included Apache-2.0 license. The inline viewer sandbox excludes network access other than the official model script. Video recording depends on MediaRecorder/canvas capture support.
+## Personal AI video
+Select an outfit, capture or select a portrait, select walk, sit, walk-and-sit, or turn, and explicitly consent. A single action starts the configured provider and polls for completion. The resulting media is displayed with playback controls. The local 3D fallback is not photorealistic and does not estimate actual garment fit; combined walk-and-sit maps to walk in the 3D fallback.
 
-## Optional paid provider
-`server/fashion-fit.mjs` is a Google Vertex AI adapter for the existing EduStudio Worker. Import fashionFitApi and route only /api/fashion-fit/ to it. It imports the host's existing isOwner and PLATFORM from studio.mjs. Never commit service-account keys. Server bindings: FIT_GEN_ENABLED (false by default), FIT_GOOGLE_PROJECT, FIT_GOOGLE_SERVICE_ACCOUNT_JSON (secret), DB (D1), ASSETS. The trial gates requests to the authenticated owner and trusted host origin, requires consent, and allows one image and one video in D1; no portraits or generated media persisted. The actual provider is NOT enabled or validated until credentials and a paid test are authorized. It is not suitable for public production use without further security, moderation, quota, privacy, and rights review.
+`server/fashion-fit.mjs` is the existing EduStudio Worker adapter. It imports the host's `isOwner` and `PLATFORM` from `studio.mjs` and requires D1 `DB` and static `ASSETS`. Configure `FIT_GEN_ENABLED=true` and `FIT_GEN_PROVIDER=google` or `higgsfield` with secrets on the server only.
 
-Front and backend are distinct: local 3D output does not represent real body fit, photo-real try-on or fabric physics. The real Google image/video provider requires separate account/credentials. This storefront is an educational/portfolio demo, not a real merchant checkout.
+- Google: `FIT_GOOGLE_PROJECT`, `FIT_GOOGLE_SERVICE_ACCOUNT_JSON`. Image then Veo video, one image and 8-second video.
+- Higgsfield: `FIT_HF_KEY_ID`, `FIT_HF_KEY_SECRET`. Official upload and Muse Video reference-to-video API, one 10-second 720p video using portrait and garment references. Requires prepaid API funds distinct from consumer credits. Temporary provider uploads and output retention follow the provider policy.
+- Owner access, same-origin POST, consent, input validation, and D1 one-job gates prevent unauthorized or duplicate paid requests. Uncertain submissions are not automatically repeated. The site does not store portraits or media in D1; only a job identifier and status.
+- Credentials are not included. Production provider remains disabled until separately configured and successfully tested. Fixture tests verify the server contract, not actual generated quality. No guarantee of exact facial likeness, garment fidelity, or fit.
+
+This is an educational/portfolio demo rather than a live merchant checkout. Public customer generation would require further privacy, moderation, budgets, access controls and operational validation.

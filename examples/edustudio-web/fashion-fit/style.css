@@ -19,3 +19,13 @@
 .inline-film{font-weight:650;font-size:14px;color:#315e4c;text-decoration:underline;text-underline-offset:3px;display:inline-block;margin-top:6px}.inline-film[hidden]{display:none!important}
 @media(max-width:1300px){.runway-section{margin-left:28px;margin-right:28px}}
 @media(max-width:650px){.runway-section{grid-template-columns:1fr;margin:0 16px 46px;min-height:0;scroll-margin-top:70px}.runway-frame{padding:14px}.runway-frame video{width:100%;height:auto;max-height:65vh;aspect-ratio:9/16}.runway-copy{padding:29px 21px 31px}.runway-copy h2{font-size:39px;margin:10px 0 17px}.runway-lead{font-size:15px}.runway-actions{width:100%;gap:9px}.runway-actions button{flex:1;min-width:120px;font-size:14px}.hero-actions{flex-wrap:wrap}.film-entry{width:100%}}
+
+/* Personal AI generation: a single primary action and transparent progression. */
+.fit-journey{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:10px 2px 4px;font-size:12px;color:#68796c;font-weight:600}
+.fit-journey .complete{color:#244c37;font-weight:750}
+.fit-journey .active{color:#203e2a;text-decoration:underline;text-underline-offset:4px}
+.motions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fit-buttons #ai-video{font-size:16px;min-height:52px}
+.fit-buttons #ai-video:disabled{opacity:.55;cursor:not-allowed}
+.fit-buttons [hidden],.fit-journey [hidden]{display:none!important}
+.privacy .note{font-size:12px;line-height:1.6}
