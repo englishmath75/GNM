@@ -1,0 +1,1 @@
+window.FIT_VIDEO_CATALOG={"blazer":{"asset":"assets/runway-blazer-v60.mp4","poster":"assets/runway-blazer-v60-poster.webp","track":"runway-track.json","sheets":"frame-sheets","fps":24,"frames":64,"allFaceFrames":true,"segments":{"sit":[0,64]}}};
