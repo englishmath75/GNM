@@ -29,3 +29,5 @@
 .fit-buttons #ai-video:disabled{opacity:.55;cursor:not-allowed}
 .fit-buttons [hidden],.fit-journey [hidden]{display:none!important}
 .privacy .note{font-size:12px;line-height:1.6}
+
+.download-local{display:flex;width:100%;justify-content:center;margin-top:12px;box-sizing:border-box;text-decoration:none}.download-local[hidden]{display:none}
